@@ -1,23 +1,26 @@
 <?php
-
 namespace App\Domain\PartidoPolitico\ValueObject;
-
-use App\Domain\PartidoPolitico\Exception\DomainException;
 
 class PartidoPoliticoNombre
 {
-    private string $valor;
+    private string $nombre;
 
-    public function __construct(string $valor)
+    public function __construct(string $nombre)
     {
-        if (empty(trim($valor))) {
-            throw new DomainException("El nombre no puede estar vacío");
+        if (empty($nombre)) {
+            throw new \InvalidArgumentException("El nombre no puede estar vacío");
         }
-        $this->valor = $valor;
+        $this->nombre = $nombre;
     }
 
     public function value(): string
     {
-        return $this->valor;
+        return $this->nombre;
+    }
+
+    public function __toString(): string
+    {
+        return $this->nombre;
     }
 }
+
