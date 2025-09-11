@@ -1,79 +1,101 @@
 <?php
+
 require __DIR__ . '/../vendor/autoload.php';
 
-use Application\PartidoPolitico\Dto\Command\CreatePartidoPoliticoCommand;
-use Application\PartidoPolitico\Dto\Command\UpdatePartidoPoliticoCommand;
-use Application\PartidoPolitico\Dto\Command\DeletePartidoPoliticoCommand;
-use Application\PartidoPolitico\Dto\Query\GetPartidoPoliticoByIdQuery;
-use Application\PartidoPolitico\Dto\Query\ListPartidoPoliticoQuery;
+use App\Infrastructure\Adapters\Database\Eloquent\Repository\PartidoPoliticoRepository;
 
-use Application\PartidoPolitico\Port\In\CreatePartidoPoliticoUseCase;
-use Application\PartidoPolitico\Port\In\UpdatePartidoPoliticoUseCase;
-use Application\PartidoPolitico\Port\In\DeletePartidoPoliticoUseCase;
-use Application\PartidoPolitico\Port\In\GetPartidoPoliticoByIdUseCase;
-use Application\PartidoPolitico\Port\In\ListPartidoPoliticoUseCase;
+$repo = new PartidoPoliticoRepository();
+$partidos = $repo->findAll();
+?>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Partidos Políticos</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #4CAF50;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        h1 {
+            color: #333;
+        }
+        .actions a {
+            margin-right: 10px;
+            text-decoration: none;
+            color: blue;
+        }
+    </style>
+</head>
+<body>
 
-// --- TITULO ---
-echo "<h1>Pruebas de UseCases: PartidoPolitico</h1>";
+<h1>Lista de Partidos Políticos</h1>
 
-// --- 1. CREATE ---
-echo "<h2>1. Crear Partido</h2>";
-$createCommand = new CreatePartidoPoliticoCommand(
-    "Partido Ejemplo",
-    "Un futuro mejor",
-    "Ana Pérez",
-    "Luis Gómez",
-    "María López",
-    "CO",
-    1,
-    2,
-    3,
-    4,
-    5
-);
-$createUseCase = new CreatePartidoPoliticoUseCase();
-$partido = $createUseCase->execute($createCommand);
-echo "✅ Partido creado: " . $partido->getNombre() . "<br>";
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Eslogan</th>
+            <th>Presidente</th>
+            <th>Secretario</th>
+            <th>Tesorero</th>
+            <th>País</th>
+            <th># Presidentes</th>
+            <th># Gobernadores</th>
+            <th># Alcaldes</th>
+            <th># Concejales</th>
+            <th># Congresistas</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        <?php if (empty($partidos)): ?>
+            <tr>
+                <td colspan="13">No hay partidos registrados</td>
+            </tr>
+        <?php else: ?>
+            <?php foreach ($partidos as $p): ?>
+                <tr>
+                    <td><?= $p->getId() ?? '-' ?></td>
+                    <td><?= $p->getNombre() ?></td>
+                    <td><?= $p->getEslogan() ?></td>
+                    <td><?= $p->getPresidente() ?></td>
+                    <td><?= $p->getSecretario() ?></td>
+                    <td><?= $p->getTesorero() ?></td>
+                    <td><?= $p->getPais() ?></td>
+                    <td><?= $p->getNumPresidentes() ?></td>
+                    <td><?= $p->getNumGobernadores() ?></td>
+                    <td><?= $p->getNumAlcaldes() ?></td>
+                    <td><?= $p->getNumConcejales() ?></td>
+                    <td><?= $p->getNumCongresistas() ?></td>
+                    <td class="actions">
+                        <a href="editar.php?id=<?= $p->getId() ?>">✏️ Editar</a>
+                        <a href="eliminar.php?id=<?= $p->getId() ?>">🗑️ Eliminar</a>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+        <?php endif; ?>
+    </tbody>
+</table>
 
-// --- 2. UPDATE ---
-echo "<h2>2. Actualizar Partido</h2>";
-$updateCommand = new UpdatePartidoPoliticoCommand(
-    1,
-    "Partido Renovado",
-    "Eslogan actualizado",
-    "Pedro Torres",
-    "Clara Ruiz",
-    "Sofía Martínez",
-    "MX",
-    2,
-    1,
-    5,
-    6,
-    7
-);
-$updateUseCase = new UpdatePartidoPoliticoUseCase();
-$updateUseCase->execute($updateCommand);
+<p><a href="crear.php">➕ Crear nuevo partido</a></p>
 
-// --- 3. DELETE ---
-echo "<h2>3. Eliminar Partido</h2>";
-$deleteCommand = new DeletePartidoPoliticoCommand(1);
-$deleteUseCase = new DeletePartidoPoliticoUseCase();
-$deleteUseCase->execute($deleteCommand);
-
-// --- 4. GET BY ID ---
-echo "<h2>4. Obtener Partido por ID</h2>";
-$getByIdQuery = new GetPartidoPoliticoByIdQuery(1);
-$getByIdUseCase = new GetPartidoPoliticoByIdUseCase();
-$response = $getByIdUseCase->execute($getByIdQuery);
-
-echo "🎯 Partido encontrado: {$response->id} - {$response->nombre} ({$response->pais})<br>";
-
-// --- 5. LIST ---
-echo "<h2>5. Listar Partidos</h2>";
-$listQuery = new ListPartidoPoliticoQuery();
-$listUseCase = new ListPartidoPoliticoUseCase();
-$listResponse = $listUseCase->execute($listQuery);
-
-foreach ($listResponse->partidos as $p) {
-    echo "📌 {$p->id} - {$p->nombre} ({$p->pais})<br>";
-}
+</body>
+</html>
