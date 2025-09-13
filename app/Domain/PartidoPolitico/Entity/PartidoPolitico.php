@@ -3,12 +3,13 @@ namespace App\Domain\PartidoPolitico\Entity;
 
 use App\Domain\PartidoPolitico\ValueObject\PartidoPoliticoNombre;
 use App\Domain\PartidoPolitico\ValueObject\PartidoPoliticoPais;
+use App\Domain\PartidoPolitico\ValueObject\PartidoPoliticoEslogan;
 
 class PartidoPolitico
 {
     private ?int $id;
     private PartidoPoliticoNombre $nombre;
-    private string $eslogan;
+    private PartidoPoliticoEslogan $eslogan;
     private string $presidente;
     private string $secretario;
     private string $tesorero;
@@ -21,7 +22,7 @@ class PartidoPolitico
 
     public function __construct(
         PartidoPoliticoNombre $nombre,
-        string $eslogan,
+        PartidoPoliticoEslogan $eslogan,
         string $presidente,
         string $secretario,
         string $tesorero,
@@ -48,12 +49,12 @@ class PartidoPolitico
     }
 
     public function getId(): ?int { return $this->id; }
-    public function getNombre(): string { return (string)$this->nombre; }
-    public function getEslogan(): string { return $this->eslogan; }
+    public function getNombre(): PartidoPoliticoNombre { return $this->nombre; }
+    public function getEslogan(): PartidoPoliticoEslogan { return $this->eslogan; }
     public function getPresidente(): string { return $this->presidente; }
     public function getSecretario(): string { return $this->secretario; }
     public function getTesorero(): string { return $this->tesorero; }
-    public function getPais(): string { return (string)$this->pais; }
+    public function getPais(): PartidoPoliticoPais { return $this->pais; }
     public function getNumPresidentes(): int { return $this->num_presidentes; }
     public function getNumGobernadores(): int { return $this->num_gobernadores; }
     public function getNumAlcaldes(): int { return $this->num_alcaldes; }

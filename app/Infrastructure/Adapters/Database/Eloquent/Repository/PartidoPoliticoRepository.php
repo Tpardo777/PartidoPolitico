@@ -5,6 +5,8 @@ use Application\PartidoPolitico\Port\Out\PartidoPoliticoRepositoryPort;
 use App\Domain\PartidoPolitico\Entity\PartidoPolitico;
 use App\Domain\PartidoPolitico\ValueObject\PartidoPoliticoNombre;
 use App\Domain\PartidoPolitico\ValueObject\PartidoPoliticoPais;
+use App\Domain\PartidoPolitico\ValueObject\PartidoPoliticoEslogan;
+
 use mysqli;
 
 class PartidoPoliticoRepository implements PartidoPoliticoRepositoryPort
@@ -47,33 +49,33 @@ class PartidoPoliticoRepository implements PartidoPoliticoRepositoryPort
     }
 
     // READ ALL
-    public function findAll(): array
-    {
-        $res = $this->conn->query("SELECT * FROM  partido_politico  ORDER BY id DESC");
-        $out = [];
-        while ($m = $res->fetch_assoc()) {
-            $out[] = new PartidoPolitico(
-                new PartidoPoliticoNombre($m['nombre']),
-                $m['eslogan'],
-                $m['presidente'],
-                $m['secretario'],
-                $m['tesorero'],
-                new PartidoPoliticoPais($m['pais']),
-                (int)$m['num_presidentes'],
-                (int)$m['num_gobernadores'],
-                (int)$m['num_alcaldes'],
-                (int)$m['num_concejales'],
-                (int)$m['num_congresistas'],
-                (int)$m['id']
-            );
-        }
-        return $out;
+   public function findAll(): array
+{
+    $res = $this->conn->query("SELECT * FROM partido_politico ORDER BY id DESC");
+    $out = [];
+    while ($m = $res->fetch_assoc()) {
+        $out[] = new PartidoPolitico(
+            new PartidoPoliticoNombre($m['nombre']),
+            new PartidoPoliticoEslogan($m['eslogan']), // 👈 corregido
+            $m['presidente'],
+            $m['secretario'],
+            $m['tesorero'],
+            new PartidoPoliticoPais($m['pais']),
+            (int)$m['num_presidentes'],
+            (int)$m['num_gobernadores'],
+            (int)$m['num_alcaldes'],
+            (int)$m['num_concejales'],
+            (int)$m['num_congresistas'],
+            (int)$m['id']
+        );
     }
+    return $out;
+}
 
     // READ BY ID
-    public function findById(int $id): ?PartidoPolitico
+   public function findById(int $id): ?PartidoPolitico
 {
-    $stmt = $this->conn->prepare("SELECT * FROM  partido_politico WHERE id = ?");
+    $stmt = $this->conn->prepare("SELECT * FROM partido_politico WHERE id = ?");
     if (!$stmt) {
         die("Error en prepare: " . $this->conn->error);
     }
@@ -86,12 +88,12 @@ class PartidoPoliticoRepository implements PartidoPoliticoRepositoryPort
     $stmt->close();
 
     if (!$m) {
-        return null; // no se encontró
+        return null;
     }
 
     return new PartidoPolitico(
         new PartidoPoliticoNombre($m['nombre']),
-        $m['eslogan'],
+        new PartidoPoliticoEslogan($m['eslogan']), // 👈 corregido
         $m['presidente'],
         $m['secretario'],
         $m['tesorero'],
@@ -101,9 +103,10 @@ class PartidoPoliticoRepository implements PartidoPoliticoRepositoryPort
         (int)$m['num_alcaldes'],
         (int)$m['num_concejales'],
         (int)$m['num_congresistas'],
-        (int)$m['id'] // 👈 importante, para que el objeto tenga ID
+        (int)$m['id']
     );
 }
+
 
 
      public function update(int $id, array $data): void
